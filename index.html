@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد QR Code</title>
+    <style>
+        /* ستايل عام */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        input, button, select {
+            padding: 12px 15px;
+            font-size: 16px;
+            border-radius: 5px;
+            margin: 10px 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        input[type="text"] {
+            border: 2px solid #ccc;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        select {
+            border: 2px solid #ccc;
+        }
+
+        label {
+            font-size: 16px;
+            color: #555;
+        }
+
+        .qr-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        #qrcode {
+            margin: 20px 0;
+            border: 2px solid #eee;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .download-btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .download-btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* تأثير تفاعلي على الأزرار */
+        input[type="color"] {
+            padding: 5px;
+            width: 60px;
+        }
+
+        .language-selector {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        /* تصميم متجاوب */
+        @media screen and (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            input, button, select {
+                width: 100%;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>مولد QR Code</h1>
+
+        <!-- اختيار اللغة -->
+        <select id="languageSelector" class="language-selector" onchange="changeLanguage()">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+        </select>
+
+        <!-- إدخال النص أو الرابط -->
+        <input type="text" id="text" placeholder="أدخل نصًا أو رابطًا">
+        
+        <!-- اختيار اللون -->
+        <label for="color">اختيار لون الرمز:</label>
+        <input type="color" id="color" value="#000000">
+
+        <label for="bgcolor">اختيار لون الخلفية:</label>
+        <input type="color" id="bgcolor" value="#ffffff">
+
+        <!-- زر إنشاء QR Code -->
+        <button onclick="generateQR()">إنشاء QR</button>
+
+        <!-- عرض QR Code -->
+        <div class="qr-container" id="qrcode"></div>
+        
+        <!-- زر تحميل الصورة -->
+        <a id="downloadLink" class="download-btn" style="display: none" href="#" download="QRCode.png">تحميل QR Code</a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+    <script>
+        // تغيير اللغة بناءً على اختيار المستخدم
+        function changeLanguage() {
+            const language = document.
+            getElementById('languageSelector').value;
+            const button = document.querySelector('button');
+            const textInput = document.getElementById('text');
+
+            if (language === 'en') {
+                document.querySelector('h1').textContent = 'QR Code Generator';
+                textInput.placeholder = 'Enter text or URL';
+                button.textContent = 'Generate QR';
+                document.querySelector('label[for="color"]').textContent = 'Choose QR Color:';
+                document.querySelector('label[for="bgcolor"]').textContent = 'Choose Background Color:';
+            } else {
+                document.querySelector('h1').textContent = 'مولد QR Code';
+                textInput.placeholder = 'أدخل نصًا أو رابطًا';
+                button.textContent = 'إنشاء QR';
+                document.querySelector('label[for="color"]').textContent = 'اختيار لون الرمز:';
+                document.querySelector('label[for="bgcolor"]').textContent = 'اختيار لون الخلفية:';
+            }
+        }
+
+        // وظيفة توليد QR Code
+        function generateQR() {
+            var text = document.getElementById("text").value;
+            var color = document.getElementById("color").value;
+            var bgcolor = document.getElementById("bgcolor").value;
+            var qrDiv = document.getElementById("qrcode");
+            qrDiv.innerHTML = ""; // حذف الكود السابق
+
+            if (text === "") {
+                alert("يرجى إدخال نص أو رابط");
+                return;
+            }
+
+            var qrCode = new QRCode(qrDiv, {
+                text: text,
+                width: 200,
+                height: 200,
+                colorDark: color,
+                colorLight: bgcolor
+            });
+
+            // إظهار زر تحميل الصورة
+            var downloadLink = document.getElementById("downloadLink");
+            downloadLink.style.display = "inline-block";
+            downloadLink.href = qrDiv.getElementsByTagName("img")[0].src;
+        }
+    </script>
+</body>
+</html>
